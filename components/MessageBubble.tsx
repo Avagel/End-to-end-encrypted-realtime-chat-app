@@ -14,7 +14,7 @@ const MessageBubble = ({ message }: { message: Message }) => {
 
 const MessageBubbleOut = ({ message }: { message: Message }) => {
   return (
-    <div className="p-3 rounded-l-xl w-fit place-self-end rounded-br-xs rounded-tr-xl bg-linear-to-br from-bubble-out-from to-bubble-out-to flex gap-3 max-w-[80%] ">
+    <div className="p-3 rounded-l-xl w-fit place-self-end rounded-br-xs rounded-tr-xl bg-linear-to-br from-bubble-out-from/90  to-bubble-out-to/90 flex gap-3 max-w-[80%] ">
       <p className="text-sm w-full">{message.payload.text}</p>
       <p className="text-[10px] text-right font-light mt-1 shrink-0 place-self-end">
         3:50 PM
@@ -26,7 +26,7 @@ const MessageBubbleOut = ({ message }: { message: Message }) => {
 
 const MessageBubbleIn = ({ message }: { message: Message }) => {
   return (
-    <div className="p-3 rounded-l-xl w-fit  rounded-br-xs rounded-tr-xl bg-linear-to-br from-bubble-in-from to-bubble-in-to flex gap-3 max-w-[80%]">
+    <div className="p-3 rounded-l-xl w-fit  rounded-br-xs rounded-tr-xl bg-linear-to-br from-bubble-in-from/90 to-bubble-in-to/90 flex gap-3 max-w-[80%]">
       <p className="text-sm  ">{message.payload.text}</p>
       <p className="text-[10px] text-right font-light mt-1 shrink-0 place-self-end">
         3:50 PM

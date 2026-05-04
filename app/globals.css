@@ -68,7 +68,7 @@ body {
 }
 
 .topography {
-  background-color: var(--color-bg-primary);
+  /* background-color: var(--color-accent); */
   background-image: url("/topography.svg");
   background-size: cover;
   background-position: center;

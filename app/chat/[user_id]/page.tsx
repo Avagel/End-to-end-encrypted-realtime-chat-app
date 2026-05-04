@@ -72,7 +72,7 @@ const ChatPage = () => {
     router.back();
   };
   return (
-    <div className="min-h-0 shrink-0 flex-1 flex flex-col p-3">
+    <div className="min-h-0 shrink-0 flex-1 flex flex-col ">
       <header className="border-b border-border z-10 px-3 py-4 flex items-center gap-3 pl-0">
         <button
           onClick={handleBack}
@@ -94,13 +94,13 @@ const ChatPage = () => {
         </div>
       </header>
 
-      <div className="topography min-h-0 shrink-0 flex-1 overflow-auto p-3 flex flex-col gap-3 pt-6">
+      <div className="p-6 topography min-h-0 shrink-0 flex-1 overflow-auto flex flex-col gap-3 pt-6">
         {dummyMessages.map((message: Message) => {
           return <MessageBubble key={message.id} message={message} />;
         })}
       </div>
 
-      <footer className="flex w-full gap-1">
+      <footer className="flex w-full gap-1 p-3">
         <input
           type="text"
           placeholder="Type a message"
