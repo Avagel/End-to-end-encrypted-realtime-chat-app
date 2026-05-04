@@ -12,7 +12,3 @@ export interface APIError {
 export type APIResult<T> =
   | { success: true; data: T }
   | { success: false; error: APIError };
-
-
-
-

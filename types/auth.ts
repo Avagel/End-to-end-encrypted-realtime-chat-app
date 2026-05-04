@@ -20,7 +20,7 @@ export interface RegisterRequest {
   public_key: string; // base64 encoded SPKI public key
 }
 
-export interface RegisterResponse {
+export interface AuthResponse {
   access_token: string;
   refresh_token: string;
   token_type: string;
@@ -40,7 +40,7 @@ export interface LoginResponse {
 }
 
 export interface AuthState {
-  user: SessionUser | null;
+  user: User | null;
   privateKey: CryptoKey | null; // lives in memory only, never persisted
   publicKey: CryptoKey | null;
   isLoading: boolean;
@@ -51,10 +51,10 @@ export interface AuthContextValue extends AuthState {
   login: (
     username: string,
     password: string,
-  ) => Promise<APIResult<SessionUser>>;
+  ) => Promise<APIResult<AuthResponse>>;
   register: (
     username: string,
     password: string,
-  ) => Promise<APIResult<SessionUser>>;
+  ) => Promise<APIResult<AuthResponse>>;
   logout: () => void;
 }

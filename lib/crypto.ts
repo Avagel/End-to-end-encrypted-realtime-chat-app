@@ -1,4 +1,10 @@
+import {
+  EncryptedPayloadRaw,
+  StoredKeyData,
+  UnwrapResult,
+} from "@/types/crypto";
 import { base64ToBuf, bufToBase64 } from "./buffer";
+import { useAuth } from "@/context/AuthContext";
 
 async function generateSalt() {
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -9,31 +15,22 @@ async function generateIV() {
   return iv;
 }
 export async function signUpEncrpt(userPassword: string) {
-  const rsaPair = await generateKeyPair();
+  const { privateKey, publicKey } = await generateKeyPair();
   const salt = await generateSalt();
   const iv = await generateIV();
   const aesKey = await deriveKeyFromPassword(userPassword, salt);
   const wrappedPrivateKey = await crypto.subtle.wrapKey(
     "pkcs8",
-    rsaPair.privateKey,
+    privateKey,
     aesKey,
     { name: "AES-GCM", iv },
   );
-  const wrappedPrivateKeyStr = bufToBase64(wrappedPrivateKey);
-
-  // salt is already a Uint8Array — .buffer gives you the ArrayBuffer
-  const saltStr = bufToBase64(salt.buffer);
-
-  const publicKey = rsaPair.publicKey;
-  const publicKeyStr = await publicKeyToString(publicKey);
-  // same for iv
-  const ivStr = bufToBase64(iv.buffer);
 
   return {
-    wrappedPrivateKey: wrappedPrivateKeyStr,
-    publicKey: publicKeyStr,
-    salt: saltStr,
-    iv: ivStr,
+    wrappedPrivateKey,
+    publicKey,
+    salt,
+    iv,
   };
 }
 
@@ -52,11 +49,11 @@ async function generateKeyPair() {
   console.log(rsaPair);
   return { privateKey, publicKey };
 }
-async function publicKeyToString(publicKey: CryptoKey): Promise<string> {
+export async function publicKeyToString(publicKey: CryptoKey): Promise<string> {
   const exported = await crypto.subtle.exportKey("spki", publicKey);
   return bufToBase64(exported);
 }
-async function stringToPublicKey(base64: string): Promise<CryptoKey> {
+export async function stringToPublicKey(base64: string): Promise<CryptoKey> {
   const buffer = base64ToBuf(base64);
   return await crypto.subtle.importKey(
     "spki",
@@ -67,7 +64,7 @@ async function stringToPublicKey(base64: string): Promise<CryptoKey> {
   );
 }
 
-async function deriveKeyFromPassword(
+export async function deriveKeyFromPassword(
   password: string,
   salt: Uint8Array<ArrayBuffer>,
 ) {
@@ -92,4 +89,97 @@ async function deriveKeyFromPassword(
     ["wrapKey", "unwrapKey"],
   );
   return aesKey;
+}
+
+export async function unwrapPrivateKey(
+  aesKey: CryptoKey, // derived from password outside this function
+  keyData: StoredKeyData,
+): Promise<UnwrapResult> {
+  try {
+    const wrappedKeyBuffer = keyData.wrappedPrivateKey;
+    const iv = keyData.iv;
+
+    const privateKey = await crypto.subtle.unwrapKey(
+      "pkcs8",
+      wrappedKeyBuffer,
+      aesKey,
+      { name: "AES-GCM", iv },
+      { name: "RSA-OAEP", hash: "SHA-256" },
+      false,
+      ["decrypt"],
+    );
+    return { valid: true, privateKey };
+  } catch (error) {
+    console.error("Incorrect password or corrupted data: ", error);
+    return { valid: false, privateKey: null };
+  }
+}
+
+export async function encryptMessage({
+  message,
+  recipientPublicKey,
+  senderPublicKey, // ← pass it in
+}: {
+  message: string;
+  recipientPublicKey: CryptoKey;
+  senderPublicKey: CryptoKey | null; // ← nullable, same as context
+}): Promise<EncryptedPayloadRaw> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+
+  const aesKey = await crypto.subtle.generateKey(
+    { name: "AES-GCM", length: 256 },
+    true,
+    ["encrypt", "decrypt"],
+  );
+
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    aesKey,
+    new TextEncoder().encode(message),
+  );
+
+  const rawAESKey = await crypto.subtle.exportKey("raw", aesKey);
+
+  const encryptedKey = await crypto.subtle.encrypt(
+    { name: "RSA-OAEP" },
+    recipientPublicKey,
+    rawAESKey,
+  );
+
+  const encryptedKeyForSelf = senderPublicKey
+    ? await crypto.subtle.encrypt(
+        { name: "RSA-OAEP" },
+        senderPublicKey,
+        rawAESKey,
+      )
+    : new ArrayBuffer(0);
+
+  return { ciphertext, iv, encryptedKey, encryptedKeyForSelf };
+}
+
+export async function decryptMessage(
+  { ciphertext, iv, encryptedKey }: EncryptedPayloadRaw,
+  privateKey: CryptoKey,
+): Promise<string> {
+  const rawAESKey = await crypto.subtle.decrypt(
+    { name: "RSA-OAEP" },
+    privateKey,
+    encryptedKey,
+  );
+
+  const aesKey = await crypto.subtle.importKey(
+    "raw",
+    rawAESKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"],
+  );
+
+  const message = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: new Uint8Array(iv) },
+    aesKey,
+    ciphertext,
+  );
+
+  return new TextDecoder().decode(message);
 }

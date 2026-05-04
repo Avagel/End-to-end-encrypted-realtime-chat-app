@@ -3,7 +3,6 @@
 // ═══════════════════════════════════════════════════════
 import { EncryptedPayload } from "./crypto";
 
-
 // What you POST to the backend
 export interface SendMessageRequest {
   recipientUsername: string;
@@ -13,11 +12,10 @@ export interface SendMessageRequest {
 // What the backend returns for a single message
 export interface MessageResponse {
   id: string;
-  senderId: string;
-  senderUsername: string;
-  recipientId: string;
-  recipientUsername: string;
-  payload: EncryptedPayload;
+  from_user_id: string;
+  to_user_id: string;
+  delivered: boolean;
+  payload: {};
   createdAt: string; // ISO date string
 }
 
@@ -45,4 +43,3 @@ export interface Conversation {
   messages: DecryptedMessage[];
   lastUpdated: string;
 }
-
