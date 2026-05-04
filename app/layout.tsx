@@ -13,8 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={` h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
+    <html lang="en" className={`h-screen antialiased`}>
+      <body className="min-h-screen flex flex-col bg-bg-primary">
         <AuthProvider children={children} />
       </body>
     </html>
