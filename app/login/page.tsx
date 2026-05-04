@@ -5,8 +5,8 @@ import React from "react";
 const LoginPage = () => {
   return (
     <div className="flex flex-col items-center w-full shrink-0 min-h-0 flex-1 justify-center p-6">
-      <form className="rounded-lg flex flex-col gap-4 items-center w-full ">
-        <div className="text-center mb-6">
+      <form className="rounded-lg flex flex-col gap-4 items-center w-full max-w-md">
+        <div className="text-center mb-6 flex flex-col items-center gap-2">
           <p className="text-2xl font-bold">Login</p>
           <p className="text-text-secondary text-xs mt-2">
             Welcome back! Please enter your details.

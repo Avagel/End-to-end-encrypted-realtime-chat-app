@@ -35,11 +35,3 @@ export type MessageStatus =
   | "failed"
   | "decrypting"
   | "decrypted";
-
-// A full conversation between two users
-export interface Conversation {
-  recipientUsername: string;
-  recipientPublicKey: string; // cached base64 public key
-  messages: DecryptedMessage[];
-  lastUpdated: string;
-}
