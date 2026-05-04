@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`h-screen antialiased`}>
-      <body className="h-screen flex flex-col bg-bg-primary">
+      <body className="h-dvh flex flex-col bg-bg-primary">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

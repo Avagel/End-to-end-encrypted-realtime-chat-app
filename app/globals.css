@@ -15,6 +15,14 @@
   --color-accent-muted: rgba(255, 99, 71, 0.15);
   --color-accent-border: rgba(255, 99, 71, 0.3);
 
+  /* Sender bubble — tomato gradient */
+  --color-bubble-out-from: #ff6347;
+  --color-bubble-out-to: #ff4500;
+
+  /* Receiver bubble — cool slate contrast */
+  --color-bubble-in-from: #2a2a2a;
+  --color-bubble-in-to: #1e1e1e;
+
   /* Text */
   --color-text-primary: #f0f0f0;
   --color-text-secondary: #a0a0a0;
@@ -55,6 +63,13 @@ body {
   color: var(--color-text-primary);
   font-family: "Poppins", var(--font-sans);
   /* background-image: url("/backgroundII.png"); */
+  background-size: cover;
+  background-position: center;
+}
+
+.topography {
+  background-color: var(--color-bg-primary);
+  background-image: url("/topography.svg");
   background-size: cover;
   background-position: center;
 }
