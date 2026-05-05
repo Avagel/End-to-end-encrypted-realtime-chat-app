@@ -3,16 +3,24 @@ import Avatar from "@/components/Avatar";
 import MessageBubble from "@/components/MessageBubble";
 import { useAuth } from "@/context/AuthContext";
 import { fetchMessages, sendMessage } from "@/lib/api";
+import { base64ToBuf } from "@/lib/buffer";
+import { decryptMessage } from "@/lib/crypto";
+import { useWebSocket } from "@/lib/useWebSocket";
+import { generatepayload } from "@/lib/utils";
 import { DecryptedMessage } from "@/types/message";
 import { ChevronLeft, Lock, Send } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const ChatPage = () => {
   const { accessToken, privateKey, publicKey, user } = useAuth();
+
   const [message, setMessage] = useState("");
   const [allMessages, setAllMessages] = useState<DecryptedMessage[]>([]);
   const [recipientName, setRecipientName] = useState("User");
+  const [wsStatus, setWsStatus] = useState<
+    "connecting" | "connected" | "disconnected"
+  >("connecting");
   const [recipientUsername, setRecipientUsername] = useState("");
   const [isSending, setIsSending] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -21,7 +29,16 @@ const ChatPage = () => {
   const router = useRouter();
   const recipientId = params.user_id as string;
 
-  // scroll to bottom on new messages
+  const userRef = useRef(user);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  const privateKeyRef = useRef(privateKey);
+  useEffect(() => {
+    privateKeyRef.current = privateKey;
+  }, [privateKey]);
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [allMessages]);
@@ -30,6 +47,77 @@ const ChatPage = () => {
     if (!accessToken || !privateKey || !user) return;
     loadMessages(accessToken);
   }, [accessToken, privateKey, user]);
+
+  const handleWebSocketMessage = useCallback(
+    async (data: any) => {
+      const currentUser = userRef.current;
+      const currentPrivateKey = privateKeyRef.current;
+      if (data.user_id == recipientId) {
+      }
+      if (!currentPrivateKey || !currentUser) return;
+      if (!privateKey || !user) return;
+
+      const msg = data.payload ?? data;
+      if (msg.from_user_id !== recipientId && msg.to_user_id !== recipientId)
+        return;
+
+      if (!currentPrivateKey || !currentUser) return;
+      if (!privateKey || !user) return;
+
+      setAllMessages((prev) => {
+        const exists = prev.some((m) => m.id === msg.id);
+        if (exists) return prev;
+        return [...prev, msg];
+      });
+
+      try {
+        const isOwn = msg.from_user_id === user.id;
+        const encryptedKeyBase64 = isOwn
+          ? msg.payload.encryptedAESKeyForSelf
+          : msg.payload.encryptedAESKey;
+
+        const text = await decryptMessage(
+          {
+            ciphertext: base64ToBuf(msg.payload.ciphertext),
+            iv: new Uint8Array(base64ToBuf(msg.payload.iv)),
+            encryptedKey: base64ToBuf(encryptedKeyBase64),
+            encryptedKeyForSelf: base64ToBuf(encryptedKeyBase64),
+          },
+          privateKey,
+        );
+
+        const decrypted: DecryptedMessage = {
+          id: msg.id,
+          from_user_id: msg.from_user_id,
+          to_user_id: msg.to_user_id,
+          text,
+          delivered: msg.delivered,
+          created_at: msg.created_at,
+          status: "decrypted",
+        };
+
+        setAllMessages((prev) => {
+          const exists = prev.some((m) => m.id === decrypted.id);
+          if (exists) {
+            return prev.map((m) =>
+              m.id === decrypted.id
+                ? { ...m, status: "sent", delivered: true }
+                : m,
+            );
+          }
+          return [...prev, decrypted];
+        });
+      } catch {}
+    },
+    [privateKey],
+  );
+
+  const { send } = useWebSocket(accessToken, {
+    onMessage: handleWebSocketMessage,
+    onOpen: () => setWsStatus("connected"),
+    onClose: () => setWsStatus("disconnected"),
+    onError: () => setWsStatus("disconnected"),
+  });
 
   const autoResize = () => {
     const el = textareaRef.current;
@@ -51,10 +139,9 @@ const ChatPage = () => {
     if (result.success) {
       const msgs = result.data.reverse();
       setAllMessages(msgs);
-      // get recipient name from messages
+
       const incoming = msgs.find((m) => m.from_user_id === recipientId);
       if (incoming) {
-        // name would come from conversation context ideally
       }
     }
   }
@@ -77,26 +164,53 @@ const ChatPage = () => {
       created_at: new Date().toISOString(),
       status: "sending",
     };
-    setAllMessages((prev) => [...prev, optimisticMessage]);
 
-    const result = await sendMessage(
+    setAllMessages((prev) => [...prev, optimisticMessage]);
+    const payload = await generatepayload(
       accessToken,
       recipientId,
       newMessage,
       publicKey,
     );
+    if (!payload.success) {
+      setIsSending(false);
+      return;
+    }
 
+    const isSentWS = send(recipientId, payload.data);
     setAllMessages((prev) =>
       prev.map((m) =>
         m.id === optimisticMessage.id
           ? {
               ...m,
-              status: result.success ? "sent" : "failed",
-              delivered: !!result.success,
+              status: isSentWS ? "sent" : "failed",
+              delivered: !!isSentWS,
             }
           : m,
       ),
     );
+
+    if (!isSentWS) {
+      const result = await sendMessage(
+        accessToken,
+        recipientId,
+
+        payload.data,
+      );
+
+      setAllMessages((prev) =>
+        prev.map((m) =>
+          m.id === optimisticMessage.id
+            ? {
+                ...m,
+                status: result.success ? "sent" : "failed",
+                delivered: !!result.success,
+              }
+            : m,
+        ),
+      );
+    }
+
     setIsSending(false);
   }
 

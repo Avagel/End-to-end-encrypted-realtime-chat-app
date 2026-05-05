@@ -1,4 +1,3 @@
-// app/(protected)/layout.tsx
 "use client";
 
 import PasswordModal from "@/components/PasswordModal";
@@ -22,7 +21,6 @@ export default function ProtectedLayout({
     }
   }, [isAuthenticated, isLoading]);
 
-  // show loader while rehydrating
   if (isLoading) {
     return (
       <div className="h-dvh flex items-center justify-center">
@@ -31,10 +29,8 @@ export default function ProtectedLayout({
     );
   }
 
-  // not authenticated — render nothing while redirecting
   if (!isAuthenticated) return null;
 
-  // authenticated — render page + password modal
   return (
     <>
       <PasswordModal />

@@ -1,7 +1,3 @@
-// ═══════════════════════════════════════════════════════
-// AUTH
-// ═══════════════════════════════════════════════════════
-
 import { APIResult } from "./api";
 import { SessionUser, User } from "./user";
 
@@ -17,7 +13,7 @@ export interface RegisterRequest {
   username: string;
   password: string;
   display_name: string;
-  public_key: string; // base64 encoded SPKI public key
+  public_key: string;
 }
 
 export interface AuthResponse {
@@ -43,9 +39,9 @@ export interface AuthState {
   user: User | null;
   accessToken: string | null;
   privateKey: CryptoKey | null;
-  publicKey: CryptoKey | null; // ← add this
+  publicKey: CryptoKey | null;
   isLoading: boolean;
-  isAuthenticated: boolean; // ← add this
+  isAuthenticated: boolean;
 }
 
 export interface AuthContextValue extends AuthState {

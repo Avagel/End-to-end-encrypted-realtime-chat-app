@@ -1,4 +1,3 @@
-// app/(auth)/layout.tsx
 "use client";
 
 import { useAuth } from "@/context/AuthContext";
@@ -16,11 +15,10 @@ export default function AuthLayout({
   useEffect(() => {
     if (isLoading) return;
     if (isAuthenticated) {
-      router.replace("/dashboard"); // ← already logged in, go to dashboard
+      router.replace("/dashboard");
     }
   }, [isAuthenticated, isLoading]);
 
-  // if (isLoading) return null;
   if (isAuthenticated) return null;
 
   return <>{children}</>;

@@ -19,6 +19,8 @@ export default function PasswordModal() {
     setIsUnlocking(true);
     setError(null);
 
+    
+
     const result = await unlockKeys(password);
 
     if (!result.success) {

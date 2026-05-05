@@ -32,7 +32,7 @@ const StyledWrapper = styled.div`
     justify-content: center;
     align-items: center;
     --color: var(--color-accent);
-    // --color: hsl(0, 0%, 87%);
+
     --animation: 2s ease-in-out infinite;
   }
 

@@ -39,15 +39,14 @@ async function generateKeyPair() {
   const rsaPair = await crypto.subtle.generateKey(
     {
       name: "RSA-OAEP",
-      modulusLength: 2048, // ← required
-      publicExponent: new Uint8Array([1, 0, 1]), // ← required (65537)
-      hash: "SHA-256", // ← required
+      modulusLength: 2048, 
+      publicExponent: new Uint8Array([1, 0, 1]), 
+      hash: "SHA-256", 
     },
     true,
-    ["encrypt", "decrypt"], // fine if you're using it to encrypt messages
+    ["encrypt", "decrypt"], 
   );
   const { privateKey, publicKey } = rsaPair;
-  console.log(rsaPair);
   return { privateKey, publicKey };
 }
 export async function publicKeyToString(publicKey: CryptoKey): Promise<string> {
@@ -55,14 +54,13 @@ export async function publicKeyToString(publicKey: CryptoKey): Promise<string> {
   return bufToBase64(exported);
 }
 export async function stringToPublicKey(base64: string): Promise<CryptoKey> {
-  console.log("raw public key string:", base64);
   const buffer = base64ToBuf(base64);
   return await crypto.subtle.importKey(
     "spki",
     buffer,
     { name: "RSA-OAEP", hash: "SHA-256" },
     true,
-    ["encrypt"], // public key is only used to encrypt
+    ["encrypt"], 
   );
 }
 
@@ -81,25 +79,27 @@ export async function deriveKeyFromPassword(
   const aesKey = await crypto.subtle.deriveKey(
     {
       name: "PBKDF2",
-      salt, // ← goes inside the algorithm object
-      iterations: 600000, // ← goes inside the algorithm object
-      hash: "SHA-256", // ← goes inside the algorithm object
+      salt, 
+      iterations: 600000, 
+      hash: "SHA-256", 
     },
     passwordKey,
     { name: "AES-GCM", length: 256 },
-    false, // extractable — false is safer for a wrapping key
+    false, 
     ["wrapKey", "unwrapKey"],
   );
+
   return aesKey;
 }
 
 export async function unwrapPrivateKey(
-  aesKey: CryptoKey, // derived from password outside this function
+  aesKey: CryptoKey, 
   keyData: StoredKeyData,
-): Promise<UnwrapResult> {
+): Promise<UnwrapResult>{ 
   try {
     const wrappedKeyBuffer = keyData.wrappedPrivateKey;
     const iv = keyData.iv;
+
 
     const privateKey = await crypto.subtle.unwrapKey(
       "pkcs8",
@@ -112,7 +112,6 @@ export async function unwrapPrivateKey(
     );
     return { valid: true, privateKey };
   } catch (error) {
-    console.error("Incorrect password or corrupted data: ", error);
     return { valid: false, privateKey: null };
   }
 }
@@ -120,11 +119,11 @@ export async function unwrapPrivateKey(
 export async function encryptMessage({
   message,
   recipientPublicKey,
-  senderPublicKey, // ← pass it in
+  senderPublicKey, 
 }: {
   message: string;
   recipientPublicKey: CryptoKey;
-  senderPublicKey: CryptoKey | null; // ← nullable, same as context
+  senderPublicKey: CryptoKey | null; 
 }): Promise<EncryptedPayloadRaw> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
 
@@ -189,7 +188,7 @@ export async function decryptMessage(
   return new TextDecoder().decode(message);
 }
 
-// lib/api.ts
+
 export async function getMe(token: string): Promise<APIResult<User>> {
   const url = "https://whisperbox.koyeb.app/auth/me";
   const options = {
@@ -203,10 +202,7 @@ export async function getMe(token: string): Promise<APIResult<User>> {
   try {
     const response = await fetch(url, options);
     const data = await response.json();
-    console.log(data);
-  } catch (error) {
-    console.error(error);
-  }
+  } catch (error) {}
 
   try {
     const response = await fetch(url, options);

@@ -21,7 +21,7 @@ import { User } from "@/types/user";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 
-// context/AuthContext.tsx
+
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -35,34 +35,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isLoading: true,
   });
   const router = useRouter();
-  // context/AuthContext.tsx
+  
 
   useEffect(() => {
     const rehydrate = async () => {
-      console.log("rehydrating...");
-      console.log(
-        "refresh token in storage:",
-        sessionStorage.getItem("refresh_token"),
-      );
-
       setAuth((prev) => ({ ...prev, isLoading: true }));
 
       const refreshToken = sessionStorage.getItem("refresh_token");
 
       if (!refreshToken) {
-        // no refresh token — user needs to log in
+        
         router.replace("/login");
         setAuth((prev) => ({ ...prev, isLoading: false }));
         return;
       }
 
-      // attempt to get a new access token
-      console.log(refreshToken);
+      
       const result = await refreshAccessToken(refreshToken);
-      console.log("found refresh result: ", result);
 
       if (!result.success) {
-        console.log("result unccessful");
         sessionStorage.removeItem("refresh_token");
         setAuth((prev) => ({ ...prev, isLoading: false }));
         return;
@@ -77,15 +68,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Step 3 — restore public key from user profile
+      
       let publicKey: CryptoKey | null = null;
       try {
         publicKey = await stringToPublicKey(userResult.data.public_key);
-      } catch {
-        console.error("Failed to restore public key");
-      }
+      } catch {}
 
-      // ✅ valid session — update auth state
+      
       setAuth((prev) => ({
         ...prev,
         accessToken: result.data.access_token,
@@ -96,7 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }));
     };
     rehydrate();
-  }, []); // runs once on mount
+  }, []); 
 
   const register = async ({
     username,
@@ -154,14 +143,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } as const;
     }
 
-    // Step 2 — authenticate with backend
+    
     const response = await loginUser({ username, password });
     if (!response.success) {
       setAuth((prev) => ({ ...prev, isLoading: false }));
       return response;
     }
 
-    // Step 3 — unwrap private key using IndexedDB salt
+    
     const aesKey = await deriveKeyFromPassword(password, keyData.salt);
     const { valid, privateKey } = await unwrapPrivateKey(aesKey, keyData);
 
@@ -177,7 +166,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } as const;
     }
 
-    // Step 4 — store in memory
+    
     const result = response.data;
     setAuth({
       user: result.user,
@@ -205,7 +194,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     sessionStorage.removeItem("refresh_token");
   };
 
-  // context/AuthContext.tsx
+  
 
   const unlockKeys = async (password: string): Promise<APIResult<null>> => {
     if (!auth.user) {
@@ -223,7 +212,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } as const;
     }
 
+
     const aesKey = await deriveKeyFromPassword(password, keyData.salt);
+
     const { valid, privateKey } = await unwrapPrivateKey(aesKey, keyData);
 
     if (!valid || !privateKey) {

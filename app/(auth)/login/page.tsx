@@ -13,13 +13,8 @@ const LoginPage = () => {
   const [userName, setUserName] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    console.log("rerender");
-  });
-
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("meee");
     setError(null);
     const result = await login(userName, password);
     if (!result.success) {

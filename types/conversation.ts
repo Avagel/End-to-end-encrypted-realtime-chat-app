@@ -1,4 +1,3 @@
-// types/conversations.ts
 export interface Conversation {
   user_id: string;
   display_name: string;

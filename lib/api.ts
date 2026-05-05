@@ -25,6 +25,7 @@ import {
 } from "@/types/message";
 import { Conversation } from "@/types/conversation";
 import { access } from "fs";
+import { useWebSocket } from "./useWebSocket";
 
 export async function registerUser(userCredentials: RegisterCredentials) {
   const encryptionResult = await signUpEncrpt(userCredentials.password);
@@ -46,20 +47,13 @@ export async function registerUser(userCredentials: RegisterCredentials) {
     }),
   };
 
-  console.log("Sending:", {
-    ...userCredentials,
-    pbkdf2_salt: saltStr,
-    wrapped_private_key: wrappedPrivateKeyStr,
-    public_key: publicKeyStr,
-  });
+ 
 
-  console.log(options);
   try {
     const response = await fetch(url, options);
     const data = await response.json();
     if (!response.ok) {
       let message = data.detail || "Something went wrong";
-      console.log("API Error:", data);
       return {
         success: false,
         error: { status: response.status, message },
@@ -97,7 +91,7 @@ export async function loginUser(userCredentials: LoginRequest) {
     const data = await response.json();
 
     if (!response.ok) {
-      // some error responses may not be JSON
+      
       let message = data.detail || "Something went wrong";
 
       return {
@@ -122,43 +116,41 @@ export async function loginUser(userCredentials: LoginRequest) {
 export async function sendMessage(
   token: string,
   recipientUserId: string,
-  message: string,
-  senderPublicKey: CryptoKey | null,
-): Promise<
-  | MessageResponse
-  | { success: false; error: { status: number; message: string } }
-> {
+  
+  
+  payload: EncryptedPayload,
+): Promise<APIResult<MessageResponse>> {
   const url = "https://whisperbox.koyeb.app/messages";
-  const receipientPublicKeyResponse = await getPublicKey(
-    token,
-    recipientUserId,
-  );
-  if (!receipientPublicKeyResponse.success) {
-    console.error(
-      "Failed to get recipient public key: ",
-      receipientPublicKeyResponse.error,
-    );
-    return {
-      success: false,
-      error: { status: 500, message: "Failed to get recipient public key" },
-    } as const;
-  }
-  const recipientPublicKey = await stringToPublicKey(
-    receipientPublicKeyResponse.data.public_key,
-  );
-  const { ciphertext, encryptedKey, encryptedKeyForSelf, iv } =
-    await encryptMessage({
-      message,
-      recipientPublicKey,
-      senderPublicKey,
-    });
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
-  const payload: EncryptedPayload = {
-    ciphertext: bufToBase64(ciphertext),
-    iv: bufToBase64(iv.buffer as ArrayBuffer),
-    encryptedKey: bufToBase64(encryptedKey),
-    encryptedKeyForSelf: bufToBase64(encryptedKeyForSelf),
-  };
+  
+  
+  
+  
+  
+  
 
   const options = {
     method: "POST",
@@ -173,11 +165,9 @@ export async function sendMessage(
   try {
     const response = await fetch(url, options);
     const data = await response.json();
-    console.log(data);
 
     if (!response.ok) {
       let message = data.detail || "Something went wrong";
-      console.error("Failed to send message: ", message);
 
       return {
         success: false,
@@ -187,9 +177,12 @@ export async function sendMessage(
         },
       };
     }
-    return data;
+    return {
+      success: true,
+      data,
+    };
+    
   } catch (error) {
-    console.error(error);
     return {
       success: false,
       error: {
@@ -200,12 +193,11 @@ export async function sendMessage(
   }
 }
 
-// export async function getMessages(token: string, recipientUserId: string) {}
+
 export async function getPublicKey(
   token: string,
   userId: string,
 ): Promise<APIResult<{ public_key: string }>> {
-  console.log("Entered get public key");
   const url = `https://whisperbox.koyeb.app/users/${userId}/public-key`;
   const options = {
     method: "GET",
@@ -216,11 +208,8 @@ export async function getPublicKey(
     const response = await fetch(url, options);
     const data = await response.json();
 
-    console.log("gotten public key data ", data);
-
     return { success: true, data } as const;
   } catch (error) {
-    console.error(error);
     return {
       success: false,
       error: { status: 500, message: (error as Error).message },
@@ -243,7 +232,6 @@ export async function getConversations(
   try {
     const response = await fetch(url, options);
     const data = await response.json();
-    console.log(data);
 
     if (!response.ok) {
       throw new Error(data.detail);
@@ -266,8 +254,7 @@ export async function getConversations(
 export async function refreshAccessToken(
   refresh_token: string,
 ): Promise<APIResult<{ access_token: string }>> {
-  // const refresh_token = sessionStorage.getItem("refresh_token");
-  console.log("refeshing with.", refresh_token);
+  
 
   if (!refresh_token) {
     return {
@@ -286,7 +273,6 @@ export async function refreshAccessToken(
     const response = await fetch(url, options);
     const data = await response.json();
     if (!response.ok) {
-      console.log(response);
       throw new Error(data.detail);
     }
     return {
@@ -294,7 +280,6 @@ export async function refreshAccessToken(
       data,
     } as const;
   } catch (error) {
-    console.log(error);
     return {
       success: false,
       error: {
@@ -327,7 +312,6 @@ export async function searchForUser(
       data,
     };
   } catch (error) {
-    console.error(error);
     return {
       success: false,
       error: {
@@ -342,7 +326,6 @@ export async function getConversationsHistory(
   token: string,
   user_id: string,
 ): Promise<APIResult<MessageResponse[]>> {
-  console.log("Entered get conversation history");
   const url = `https://whisperbox.koyeb.app/conversations/${user_id}/messages`;
   const options = {
     method: "GET",
@@ -358,7 +341,6 @@ export async function getConversationsHistory(
 
     if (!response.ok) throw new Error(data.detail);
 
-    console.log("gotten conversation history ", data);
     return {
       success: true,
       data,
@@ -371,7 +353,6 @@ export async function getConversationsHistory(
         message: (error as Error).message,
       },
     };
-    console.error(error);
   }
 }
 
@@ -381,29 +362,28 @@ export async function fetchMessages(
   privateKey: CryptoKey,
   currentUserId: string,
 ): Promise<APIResult<DecryptedMessage[]>> {
-  // Step 1 — fetch recipient public key
-  console.log("Entered fetch messages");
+  
   const publicKeyResult = await getPublicKey(token, user_id);
 
   if (!publicKeyResult.success) return publicKeyResult;
 
-  // Step 2 — fetch message history
+  
   const messagesResult = await getConversationsHistory(token, user_id);
   if (!messagesResult.success) return messagesResult;
 
-  // Step 3 — convert public key string to CryptoKey
+  
 
   const recipientPublicKey = await stringToPublicKey(
     publicKeyResult.data.public_key,
   );
 
-  // Step 4 — decrypt each message
+  
   const decrypted: DecryptedMessage[] = await Promise.all(
     messagesResult.data.map(async (msg: MessageResponse) => {
       try {
         const isOwnMessage = msg.from_user_id === currentUserId;
         const encryptedKeyBase64 = isOwnMessage
-          ? msg.payload.encryptedKeyForSelf // ← sender uses this
+          ? msg.payload.encryptedKeyForSelf 
           : msg.payload.encryptedKey;
 
         const text = await decryptMessage(
@@ -416,7 +396,6 @@ export async function fetchMessages(
           privateKey,
         );
 
-        console.log("decrypted text: ", text);
         return {
           id: msg.id,
           from_user_id: msg.from_user_id,
@@ -427,8 +406,7 @@ export async function fetchMessages(
           status: "decrypted" as MessageStatus,
         };
       } catch (err) {
-        console.log("Error while decrypting: ", err);
-        // decryption failed for this message — show placeholder
+        
         return {
           id: msg.id,
           from_user_id: msg.from_user_id,

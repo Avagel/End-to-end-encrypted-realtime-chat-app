@@ -11,6 +11,7 @@ const formatTime = (dateStr: string) => {
 const StatusIcon = ({ status }: { status: string }) => {
   if (status === "sending") return <span className="opacity-50">⏳</span>;
   if (status === "failed") return <span className="text-error">✕</span>;
+  
   return <span className="opacity-70">✓✓</span>;
 };
 
