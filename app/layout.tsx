@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import PasswordModal from "@/components/PasswordModal";
 
 export const metadata: Metadata = {
   title: "Create Next App",

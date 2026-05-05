@@ -31,6 +31,6 @@ export interface EncryptedPayloadRaw {
 export interface EncryptedPayload {
   ciphertext: string; // base64
   iv: string; // base64
-  encryptedAEKey: string; // base64
-  encryptedAESKeyForSelf: string; // base64
+  encryptedKey: string; // base64
+  encryptedKeyForSelf: string; // base64
 }

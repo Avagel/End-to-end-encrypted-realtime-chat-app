@@ -4,7 +4,8 @@ import {
   UnwrapResult,
 } from "@/types/crypto";
 import { base64ToBuf, bufToBase64 } from "./buffer";
-import { useAuth } from "@/context/AuthContext";
+import { APIResult } from "@/types/api";
+import { User } from "@/types/user";
 
 async function generateSalt() {
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -54,6 +55,7 @@ export async function publicKeyToString(publicKey: CryptoKey): Promise<string> {
   return bufToBase64(exported);
 }
 export async function stringToPublicKey(base64: string): Promise<CryptoKey> {
+  console.log("raw public key string:", base64);
   const buffer = base64ToBuf(base64);
   return await crypto.subtle.importKey(
     "spki",
@@ -158,9 +160,10 @@ export async function encryptMessage({
 }
 
 export async function decryptMessage(
-  { ciphertext, iv, encryptedKey }: EncryptedPayloadRaw,
+  { ciphertext, iv, encryptedKey, encryptedKeyForSelf }: EncryptedPayloadRaw,
   privateKey: CryptoKey,
 ): Promise<string> {
+  if (!encryptedKey) return "no enc key";
   const rawAESKey = await crypto.subtle.decrypt(
     { name: "RSA-OAEP" },
     privateKey,
@@ -175,6 +178,8 @@ export async function decryptMessage(
     ["decrypt"],
   );
 
+  if (!iv || !ciphertext) return "no iv or cipher";
+
   const message = await crypto.subtle.decrypt(
     { name: "AES-GCM", iv: new Uint8Array(iv) },
     aesKey,
@@ -182,4 +187,36 @@ export async function decryptMessage(
   );
 
   return new TextDecoder().decode(message);
+}
+
+// lib/api.ts
+export async function getMe(token: string): Promise<APIResult<User>> {
+  const url = "https://whisperbox.koyeb.app/auth/me";
+  const options = {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      Authorization: "Bearer " + token,
+    },
+  };
+
+  try {
+    const response = await fetch(url, options);
+    const data = await response.json();
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+
+  try {
+    const response = await fetch(url, options);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail);
+    return { success: true, data } as const;
+  } catch (error) {
+    return {
+      success: false,
+      error: { status: 500, message: (error as Error).message },
+    } as const;
+  }
 }

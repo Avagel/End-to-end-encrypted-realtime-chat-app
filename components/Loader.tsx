@@ -4,42 +4,167 @@ import styled from "styled-components";
 const Loader = () => {
   return (
     <StyledWrapper>
-      <div className="textWrapper">
-        <p className="text">Loading...</p>
-        <div className="invertbox" />
+      <div className="loader">
+        <div className="circle">
+          <div className="dot" />
+          <div className="outline" />
+        </div>
+        <div className="circle">
+          <div className="dot" />
+          <div className="outline" />
+        </div>
+        <div className="circle">
+          <div className="dot" />
+          <div className="outline" />
+        </div>
+        <div className="circle">
+          <div className="dot" />
+          <div className="outline" />
+        </div>
       </div>
     </StyledWrapper>
   );
 };
 
 const StyledWrapper = styled.div`
-  .textWrapper {
-    height: fit-content;
-    min-width: 3rem;
-    width: fit-content;
-    font-size: 2rem;
-    font-weight: 700;
-    letter-spacing: 0.25ch;
+  .loader {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    --color: var(--color-accent);
+    // --color: hsl(0, 0%, 87%);
+    --animation: 2s ease-in-out infinite;
+  }
+
+  .loader .circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: relative;
-    z-index: 0;
-    color: white;
+    width: 20px;
+    height: 20px;
+    border: solid 2px var(--color);
+    border-radius: 50%;
+    margin: 0 10px;
+    background-color: transparent;
+    animation: circle-keys var(--animation);
   }
 
-  .invertbox {
+  .loader .circle .dot {
     position: absolute;
-    height: 100%;
-    aspect-ratio: 1/1;
-    left: 0;
-    top: 0;
-    border-radius: 20%;
-    background-color: rgba(255, 255, 255, 0.1);
-    backdrop-filter: invert(100%);
-    animation: move 2s ease-in-out infinite;
+    transform: translate(-50%, -50%);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: var(--color);
+    animation: dot-keys var(--animation);
   }
 
-  @keyframes move {
+  .loader .circle .outline {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    animation: outline-keys var(--animation);
+  }
+
+  .circle:nth-child(2) {
+    animation-delay: 0.3s;
+  }
+
+  .circle:nth-child(3) {
+    animation-delay: 0.6s;
+  }
+
+  .circle:nth-child(4) {
+    animation-delay: 0.9s;
+  }
+
+  .circle:nth-child(5) {
+    animation-delay: 1.2s;
+  }
+
+  .circle:nth-child(2) .dot {
+    animation-delay: 0.3s;
+  }
+
+  .circle:nth-child(3) .dot {
+    animation-delay: 0.6s;
+  }
+
+  .circle:nth-child(4) .dot {
+    animation-delay: 0.9s;
+  }
+
+  .circle:nth-child(5) .dot {
+    animation-delay: 1.2s;
+  }
+
+  .circle:nth-child(1) .outline {
+    animation-delay: 0.9s;
+  }
+
+  .circle:nth-child(2) .outline {
+    animation-delay: 1.2s;
+  }
+
+  .circle:nth-child(3) .outline {
+    animation-delay: 1.5s;
+  }
+
+  .circle:nth-child(4) .outline {
+    animation-delay: 1.8s;
+  }
+
+  .circle:nth-child(5) .outline {
+    animation-delay: 2.1s;
+  }
+
+  @keyframes circle-keys {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+
     50% {
-      left: calc(100% - 3rem);
+      transform: scale(1.5);
+      opacity: 0.5;
+    }
+
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes dot-keys {
+    0% {
+      transform: scale(1);
+    }
+
+    50% {
+      transform: scale(0);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes outline-keys {
+    0% {
+      transform: scale(0);
+      outline: solid 20px var(--color);
+      outline-offset: 0;
+      opacity: 1;
+    }
+
+    100% {
+      transform: scale(1);
+      outline: solid 0 transparent;
+      outline-offset: 20px;
+      opacity: 0;
     }
   }
 `;

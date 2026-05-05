@@ -12,6 +12,11 @@ export interface User {
   created_at: string;
 }
 
+export interface BaseUser {
+  id: string;
+  username: string;
+  display_name: string;
+}
 export interface SessionUser {
   id: string;
   username: string;

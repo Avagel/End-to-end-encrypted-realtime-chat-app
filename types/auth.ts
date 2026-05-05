@@ -41,10 +41,11 @@ export interface LoginResponse {
 
 export interface AuthState {
   user: User | null;
-  privateKey: CryptoKey | null; // lives in memory only, never persisted
-  publicKey: CryptoKey | null;
+  accessToken: string | null;
+  privateKey: CryptoKey | null;
+  publicKey: CryptoKey | null; // ← add this
   isLoading: boolean;
-  isAuthenticated: boolean;
+  isAuthenticated: boolean; // ← add this
 }
 
 export interface AuthContextValue extends AuthState {
@@ -52,9 +53,11 @@ export interface AuthContextValue extends AuthState {
     username: string,
     password: string,
   ) => Promise<APIResult<AuthResponse>>;
-  register: (
-    username: string,
-    password: string,
-  ) => Promise<APIResult<AuthResponse>>;
+  register: ({
+    display_name,
+    username,
+    password,
+  }: RegisterCredentials) => Promise<APIResult<AuthResponse>>;
   logout: () => void;
+  unlockKeys: (password: string) => Promise<APIResult<null>>;
 }
