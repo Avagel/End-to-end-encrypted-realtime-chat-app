@@ -1,39 +1,75 @@
 import { useAuth } from "@/context/AuthContext";
-import { Message } from "@/types/message";
-import React from "react";
+import { DecryptedMessage } from "@/types/message";
 
-const MessageBubble = ({ message }: { message: Message }) => {
+const formatTime = (dateStr: string) => {
+  return new Date(dateStr).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
+const StatusIcon = ({ status }: { status: string }) => {
+  if (status === "sending") return <span className="opacity-50">⏳</span>;
+  if (status === "failed") return <span className="text-error">✕</span>;
+  return <span className="opacity-70">✓✓</span>;
+};
+
+const MessageBubble = ({ message }: { message: DecryptedMessage }) => {
   const { user } = useAuth();
-  if (!user) return;
-  const id = user.id;
+  if (!user) return null;
 
-  if (message.from_user_id === id) {
-    return <MessageBubbleOut message={message} />;
+  const isOwn = message.from_user_id === user.id;
+  const isFailed = message.status === "failed";
+
+  if (isOwn) {
+    return (
+      <div className="flex justify-end px-1">
+        <div
+          className={`
+            relative max-w-[75%] sm:max-w-[65%]
+            px-4 py-2.5 rounded-2xl rounded-br-sm
+            bg-linear-to-br from-[#ff6347] to-bubble-out-to
+            shadow-sm
+            ${isFailed ? "opacity-60" : ""}
+          `}
+        >
+          <div className="flex items-end justify-end gap-3 mt-1">
+            <p className="text-sm text-white leading-relaxed wrap-break-word">
+              {message.text}
+            </p>
+            <p className="text-[10px] text-white/60 font-mono">
+              {formatTime(message.created_at)}
+            </p>
+            <span className="text-[10px] text-white/60">
+              <StatusIcon status={message.status} />
+            </span>
+          </div>
+        </div>
+      </div>
+    );
   }
-  return <MessageBubbleIn message={message} />;
-};
 
-const MessageBubbleOut = ({ message }: { message: Message }) => {
   return (
-    <div className="p-3 rounded-l-xl w-fit place-self-end rounded-br-xs rounded-tr-xl bg-linear-to-br from-bubble-out-from/90  to-bubble-out-to/90 flex gap-3 max-w-[80%] ">
-      <p className="text-sm w-full">{message.text}</p>
-      <p className="text-[10px] text-right font-light mt-1 shrink-0 place-self-end">
-        3:50 PM
-        {message.delivered ? " ✓✓" : "⏳"}
-      </p>
+    <div className="flex justify-start px-1">
+      <div
+        className={`
+          relative max-w-[75%] sm:max-w-[65%]
+          px-4 py-2.5 rounded-2xl rounded-bl-sm
+          bg-linear-to-br from-bubble-in-from to-[#1e1e1e]
+          border border-border/50 shadow-sm
+        `}
+      >
+        <div className="flex items-end gap-3">
+          <p className="text-sm text-text-primary leading-relaxed wrap-break-word">
+            {message.text}
+          </p>
+          <p className="text-[10px] text-text-muted font-mono mt-1 text-right">
+            {formatTime(message.created_at)}
+          </p>
+        </div>
+      </div>
     </div>
   );
 };
 
-const MessageBubbleIn = ({ message }: { message: Message }) => {
-  return (
-    <div className="p-3 rounded-l-xl w-fit  rounded-br-xs rounded-tr-xl bg-linear-to-br from-bubble-in-from/90 to-bubble-in-to/90 flex gap-3 max-w-[80%]">
-      <p className="text-sm  ">{message.text}</p>
-      <p className="text-[10px] text-right font-light mt-1 shrink-0 place-self-end">
-        3:50 PM
-        {message.delivered ? " ✓✓" : "⏳"}
-      </p>
-    </div>
-  );
-};
 export default MessageBubble;

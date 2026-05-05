@@ -1,7 +1,7 @@
 "use client";
 import Input from "@/components/Input";
 import { useAuth } from "@/context/AuthContext";
-import Link from "next/dist/client/link";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { RegisterCredentials } from "@/types/auth";
@@ -11,168 +11,165 @@ const SignupPage = () => {
   const { register, isLoading } = useAuth();
 
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
   const [userName, setUserName] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const validate = (): { success: boolean; message: string } => {
+    if (!userName.trim())
+      return { success: false, message: "Username is required" };
+    if (/[A-Z]/.test(userName))
+      return { success: false, message: "Username must be lowercase" };
+    if (!/^[a-zA-Z0-9_-]+$/.test(userName.trim()))
+      return {
+        success: false,
+        message: "Username may only contain letters, digits, _ and -",
+      };
+    if (userName.trim().length < 3)
+      return {
+        success: false,
+        message: "Username must be at least 3 characters",
+      };
+    if (userName.trim().length > 32)
+      return {
+        success: false,
+        message: "Username must be under 32 characters",
+      };
+    if (!displayName.trim())
+      return { success: false, message: "Display name is required" };
+    if (!/^[a-zA-Z0-9_ -]+$/.test(displayName.trim()))
+      return {
+        success: false,
+        message:
+          "Display name may only contain letters, digits, spaces, _ and -",
+      };
+    if (displayName.trim().length < 2)
+      return {
+        success: false,
+        message: "Display name must be at least 2 characters",
+      };
+    if (displayName.trim().length > 128)
+      return {
+        success: false,
+        message: "Display name must be under 128 characters",
+      };
+    if (!password.trim())
+      return { success: false, message: "Password is required" };
+    if (password.trim().length < 8)
+      return {
+        success: false,
+        message: "Password must be at least 8 characters",
+      };
+    if (password.trim().length > 128)
+      return {
+        success: false,
+        message: "Password must be under 128 characters",
+      };
+    return { success: true, message: "" };
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const isValid = validate();
+    setError(null);
 
-    if (!isValid.success) {
-      setError(isValid.message);
-      setLoading(false);
+    const validation = validate();
+    if (!validation.success) {
+      setError(validation.message);
       return;
     }
+
     const result = await register({
-      username: userName.toLowerCase(),
-      password: password,
-      display_name: displayName,
+      username: userName.toLowerCase().trim(),
+      password,
+      display_name: displayName.trim(),
     });
-    if (result.success == false) {
-      console.error(result.error.message);
+
+    if (!result.success) {
       setError(result.error.message);
     } else {
       router.push("/dashboard");
     }
   };
 
-  function hasUppercase(str: string): boolean {
-    return /[A-Z]/.test(str);
-  }
-
-  function validate(): { success: boolean; message: string } {
-    setLoading(true);
-    if (userName.trim() == "") {
-      return {
-        success: false,
-        message: "user name required",
-      };
-    }
-    if (hasUppercase(userName)) {
-      return {
-        success: false,
-        message: "user name must be lower case",
-      };
-    }
-    if (!/^[a-zA-Z0-9_-]+$/.test(displayName.trim())) {
-      return {
-        success: false,
-        message: "displayName may only contain letters, digits, _ and -",
-      };
-    }
-    if (!/^[a-zA-Z0-9_-]+$/.test(userName.trim())) {
-      return {
-        success: false,
-        message: "Username may only contain letters, digits, _ and -",
-      };
-    }
-    if (displayName.trim() == "") {
-      return {
-        success: false,
-        message: "display name required",
-      };
-    }
-    if (password.trim() == "") {
-      return {
-        success: false,
-        message: "password required",
-      };
-    }
-    if (userName.trim().length < 8) {
-      return {
-        success: false,
-        message: "user name should be longer than 3 characters",
-      };
-    }
-    if (userName.trim().length > 32) {
-      return {
-        success: false,
-        message: "user name should be less than 32 characters",
-      };
-    }
-    if (displayName.trim().length < 8) {
-      return {
-        success: false,
-        message: "user name should be longer than 3 characters",
-      };
-    }
-    if (displayName.trim().length > 128) {
-      return {
-        success: false,
-        message: "display name should not be greter than 128 characters",
-      };
-    }
-
-    if (password.trim().length < 8) {
-      return {
-        success: false,
-        message: "password should not be less than 8 characters",
-      };
-    }
-    if (password.trim().length > 128) {
-      return {
-        success: false,
-        message: "password should not be greater than 128 characters",
-      };
-    }
-    setLoading(false);
-
-    return {
-      success: true,
-      message: "",
-    };
-  }
-
   return (
-    <div className="flex flex-col items-center w-full shrink-0 min-h-0 flex-1 justify-center p-6">
-      <form
-        onSubmit={handleSubmit}
-        className="rounded-lg flex flex-col gap-4 items-center w-full max-w-md "
-      >
-        <div className="text-center mb-6">
-          <p className="text-2xl font-bold">Sign Up</p>
-          <p className="text-text-secondary text-xs mt-2">
-            Create a new account.
+    <div className="min-h-dvh flex flex-col items-center justify-center p-6 bg-bg-primary topography">
+      <div className="w-full max-w-md bg-bg-secondary border border-border rounded-2xl p-8 sm:p-10 shadow-elevated">
+        {/* heading */}
+        <div className="mb-8 text-center">
+          <h1 className="text-2xl font-bold text-text-primary mb-1">Sign Up</h1>
+          <p className="text-sm text-text-muted">
+            Your keys are generated locally and never shared
           </p>
         </div>
-        <Input
-          name="username"
-          type="text"
-          placeholder=""
-          value={userName}
-          onChange={setUserName}
-        />
-        <Input
-          name="displayname"
-          type="text"
-          placeholder=""
-          value={displayName}
-          onChange={setDisplayName}
-        />
-        <Input
-          name="password"
-          type="password"
-          placeholder=""
-          value={password}
-          onChange={setPassword}
-        />
-        {error && <p className="text-sm text-error"> {error}</p>}
 
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="p-4 mt-10 rounded-xl bg-accent hover:bg-primary-hover w-full"
-        >
-          {isLoading || loading ? "registering" : "Sign Up"}
-        </button>
-        <p className="text-text-secondary text-xs mt-2 text-right">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <Input
+            name="username"
+            type="text"
+            placeholder="lowercase_only"
+            value={userName}
+            onChange={setUserName}
+          />
+          <Input
+            name="displayname"
+            type="text"
+            placeholder="Your Name"
+            value={displayName}
+            onChange={setDisplayName}
+          />
+          <Input
+            name="password"
+            type="password"
+            placeholder="••••••••"
+            value={password}
+            onChange={setPassword}
+          />
+
+          {error && (
+            <div className="flex items-center gap-2 p-3 bg-error/10 border border-error/20 rounded-xl">
+              <span className="text-error text-sm">✕</span>
+              <p className="text-sm text-error">{error}</p>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="
+              mt-2 p-4 rounded-2xl bg-accent hover:bg-accent-hover
+              disabled:opacity-50 disabled:cursor-not-allowed
+              text-white font-bold text-sm w-full
+              transition-all duration-200 active:scale-[0.98]
+              flex items-center justify-center gap-2
+            "
+          >
+            {isLoading ? (
+              <>
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Generating keys...
+              </>
+            ) : (
+              "Create Account"
+            )}
+          </button>
+        </form>
+
+        <p className="text-text-muted text-xs mt-6 text-center">
           Already have an account?{" "}
-          <Link href="/login" className="text-accent hover:underline">
-            Login
+          <Link
+            href="/login"
+            className="text-accent hover:underline font-medium"
+          >
+            Log in
           </Link>
         </p>
-      </form>
+
+        <div className="mt-6 pt-6 border-t border-border">
+          <p className="text-[10px] text-text-muted text-center font-mono leading-relaxed">
+            🔒 RSA-OAEP + AES-GCM · Keys generated on your device
+          </p>
+        </div>
+      </div>
     </div>
   );
 };

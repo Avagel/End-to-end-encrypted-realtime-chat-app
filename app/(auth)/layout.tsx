@@ -20,7 +20,7 @@ export default function AuthLayout({
     }
   }, [isAuthenticated, isLoading]);
 
-  if (isLoading) return null;
+  // if (isLoading) return null;
   if (isAuthenticated) return null;
 
   return <>{children}</>;

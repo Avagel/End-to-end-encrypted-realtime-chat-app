@@ -6,19 +6,27 @@ type InputProps = {
   placeholder: string;
   value: string;
   onChange: (e: string) => void;
+  error?: string | null;
 };
 
-const Input = ({ name, type, placeholder, onChange, value }: InputProps) => {
-
+const Input = ({
+  name,
+  type,
+  placeholder,
+  onChange,
+  value,
+  error,
+}: InputProps) => {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange(e.target.value);
   };
 
-
-
   return (
-    <div className="flex flex-col gap-2 w-full">
-      <label className="text-xs text-text-secondary" htmlFor={name}>
+    <div className="flex flex-col gap-1.5 w-full">
+      <label
+        className="text-xs font-semibold text-text-muted uppercase tracking-widest"
+        htmlFor={name}
+      >
         {name}
       </label>
       <input
@@ -27,8 +35,20 @@ const Input = ({ name, type, placeholder, onChange, value }: InputProps) => {
         onChange={handleChange}
         id={name}
         placeholder={placeholder}
-        className="p-4 px-6 text-sm bg-bg-tertiary/70 shadow-xs shadow-bg-elevated rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg-secondary"
+        className={`
+          p-4 px-5 text-sm bg-bg-tertiary rounded-xl
+          border transition-all duration-200 outline-none
+          text-text-primary placeholder:text-text-disabled
+          ${
+            error
+              ? "border-error focus:border-error focus:ring-2 focus:ring-error/20"
+              : "border-border focus:border-accent focus:ring-2 focus:ring-accent/15"
+          }
+        `}
       />
+      {error && (
+        <p className="text-xs text-error font-mono mt-0.5">{error}</p>
+      )}
     </div>
   );
 };

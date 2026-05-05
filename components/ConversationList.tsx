@@ -10,6 +10,7 @@ const ConversationList = ({
   onSelectNewUser,
   isSearching,
   searchQuery,
+  activeId,
 }: {
   conversations: Conversation[];
   newUsers: BaseUser[];
@@ -17,27 +18,28 @@ const ConversationList = ({
   onSelectNewUser: (user: BaseUser) => void;
   isSearching: boolean;
   searchQuery: string;
+  activeId?: string;
 }) => {
-  console.log(newUsers);
   const isSearchActive = searchQuery.trim().length > 0;
   const noConversations = conversations.length === 0 && !isSearchActive;
   const noUsersFound = isSearchActive && !isSearching && newUsers.length === 0;
 
   return (
-    <div className="flex flex-col min-h-0 flex-1 shrink-0 overflow-y-scroll">
-      {/* loading bar */}
+    <div className="flex flex-col min-h-0 flex-1 overflow-y-auto">
+      {/* search loading bar */}
       {isSearching && (
-        <div className="w-full h-0.5 bg-bg-tertiary overflow-hidden">
+        <div className="w-full h-0.5 bg-bg-tertiary overflow-hidden shrink-0">
           <div className="h-full bg-accent animate-[loading_1s_ease-in-out_infinite]" />
         </div>
       )}
 
-      {/* existing conversations — hide when searching */}
+      {/* existing conversations */}
       {!isSearchActive &&
         conversations.map((conversation) => (
           <UserCard
             key={conversation.user_id}
             data={conversation}
+            active={activeId === conversation.user_id}
             onClick={() => onSelectConversation(conversation)}
           />
         ))}
@@ -45,14 +47,19 @@ const ConversationList = ({
       {/* new users from search */}
       {isSearchActive && !isSearching && newUsers.length > 0 && (
         <>
-          <p className="text-text-muted text-xs px-4 py-2 font-mono">
-            New conversation
-          </p>
+          <div className="px-4 py-2 flex items-center gap-2">
+            <div className="h-px flex-1 bg-border" />
+            <p className="text-[10px] text-text-muted uppercase tracking-widest font-mono">
+              New conversation
+            </p>
+            <div className="h-px flex-1 bg-border" />
+          </div>
           {newUsers.map((user) => (
             <UserCard
               key={user.id}
               data={{
                 display_name: user.display_name,
+                //------check last m
                 last_message_at: "0",
                 user_id: user.id,
                 username: user.username,
@@ -63,26 +70,40 @@ const ConversationList = ({
         </>
       )}
 
-      {/* no conversations */}
+      {/* no conversations empty state */}
       {noConversations && (
-        <div className="flex flex-col gap-3 items-center justify-center flex-1 px-6 text-center py-12">
-          <img src="/sadtear.svg" alt="" className="w-12 opacity-40" />
-          <p className="text-text-muted text-sm max-w-[70%]">
-            No conversations yet.{" "}
-            <span className="text-accent cursor-pointer">Search</span> for a
-            user to start chatting.
-          </p>
+        <div className="flex flex-col gap-4 items-center justify-center flex-1 px-8 text-center py-16">
+          <div className="w-16 h-16 rounded-2xl bg-bg-tertiary flex items-center justify-center text-2xl">
+            💬
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-text-secondary mb-1">
+              No conversations yet
+            </p>
+            <p className="text-xs text-text-muted leading-relaxed">
+              Search for someone above to start an encrypted conversation
+            </p>
+          </div>
         </div>
       )}
 
       {/* no users found */}
       {noUsersFound && (
-        <div className="flex flex-col gap-3 items-center justify-center flex-1 px-6 text-center py-12">
-          <p className="text-2xl">🔍</p>
-          <p className="text-text-muted text-sm">
-            No user found for{" "}
-            <span className="text-text-primary font-mono">"{searchQuery}"</span>
-          </p>
+        <div className="flex flex-col gap-4 items-center justify-center flex-1 px-8 text-center py-16">
+          <div className="w-16 h-16 rounded-2xl bg-bg-tertiary flex items-center justify-center text-2xl">
+            🔍
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-text-secondary mb-1">
+              No users found
+            </p>
+            <p className="text-xs text-text-muted">
+              No results for{" "}
+              <span className="text-text-primary font-mono">
+                &quot;{searchQuery}&quot;
+              </span>
+            </p>
+          </div>
         </div>
       )}
     </div>
